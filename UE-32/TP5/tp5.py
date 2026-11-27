@@ -138,14 +138,115 @@ def prod_scal(a,b):
 def liste_vecteurs(n):
     L = []
     for i in range(1 << n):
-        nb = int(bin(i).split("b")[1])
-        j = 0
-        A = []
-        while j < n:
-            A = [nb & 1] + A
-            nb >>= 1
-            j += 1
-        L += [A]
+    	dec = []
+    	j = 0
+    	while j < n:
+    		dec = [i&1] + dec
+    		i >>= 1
+    		j += 1
+    	L += [dec]
+    return L
+
+"""
+for l in liste_vecteurs(4):
+	print(l)
+"""
+
+def liste_vecteurs(p,n):
+    L = []
+    for i in range(p**n):
+    	dec = []
+    	j = 0
+    	while j < n:
+    		dec = [i%p] + dec
+    		i //= p
+    		j += 1
+    	L += [dec]
     return L
     
-print(liste_vecteurs(4))
+"""
+for l in liste_vecteurs(5, 4):
+	print(l)
+"""
+
+def vect(L):
+	R = []
+	combs = []
+	
+	for i in range(1 << len(L)):
+		taille = 0
+		dec = []
+		while taille < len(L):
+			dec = [i&1] + dec
+			taille += 1
+			i >>= 1
+		combs += [dec]
+		
+		
+		for comb in combs:
+			aux = [0]*len(L[0])
+			for pos in range(len(L[0])):
+				for idx in range(len(L)):
+					aux[pos] ^= comb[idx]*L[idx][pos]
+			if aux not in R:
+				R += [aux]
+			
+	return R
+	 
+"""
+print(vect(
+	[
+		[0,0,0], [1,0,0]
+	]))
+"""
+
+def build_Vect(relation):
+	V = []
+	for j in range(1, len(relation)):
+		vec = [0]*len(relation)
+		vec[j] = 1
+		vec[0] = -relation[j]/relation[0]
+		V += [vec]
+	return V
+
+def build_Vect(relation):
+    i = 0
+    while relation[i] == 0:
+        i += 1
+    print(i)
+    V = []
+    for j in range(0, len(relation)-1):
+        vec = [0]*len(relation)
+        if j != i:
+        	vec[j] = 1
+        vec[i] = -relation[j]/relation[i]
+        V += [vec]
+    return V
+
+print(build_Vect([0, -2, 2]))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
