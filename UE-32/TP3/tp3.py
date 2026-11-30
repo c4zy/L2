@@ -1,183 +1,176 @@
-# Table addition (Z/nZ,+)
+# Q1
 def table_addition(n):
-	T = []
-	
+	R = []
 	for i in range(n):
 		aux = []
 		for j in range(n):
-			aux += [(i + j) % n]
-		T += [aux]
-	
-	return T
-	
-	
+			aux += [(i+j) % n]
+		R += [aux]
+	return R
 
-# Table addition (Z/nZ,+) sans utiliser %
+# Q2
 def table_addition(n):
-	T = [i for i in range(n)]
+	R = [[i for i in range(n)]]
+	for i in range(n-1):
+		R += [R[-1][1::] + [R[-1][0]]]
+	return R
 
-	for i in range(n):
-		pass
-    	
-	return T
-	
-	
-	
-# Fonction auxiliaire 
-# pgcd(a, b) donne le plus grand diviseur en commun de a et b
-def pgcd(a, b):
+"""
+for line in table_addition(5): 
+	print(line)
+"""
+
+# Q3
+def pgcd(a,b):
 	while b != 0:
 		a, b = b, a%b
 	return a
 
-# Generateurs de (Z/nZ,+)
 def generateurs(n):
-	L = []
+	R = []
 	for i in range(n):
-		if pgcd(n, i) == 1:
-			L += [i]
-	return L
-		
-		
-		
-# Fonction auxiliaire
-# pow(x, y, n) donne x^y mod n en complexite log_2(y)
-def pow(x, y, n):
-	res = 1
-	p = x
-	
-	while y > 0:
-		if y & 1 == 1:
-			res = (res*p) % n
-		p = (p*p) % n
-		y >>= 1
-	
-	return res
-	
-# Fonction auxiliaire 
-# decompose(n) decompose n en liste de bases premieres
+		if pgcd(i,n) == 1:
+		    R += [i]
+	return R
+
+"""
+print(generateurs(11))
+"""
+
+# Q4
 def decompose(n):
-	L = []
+	R = []
 	
-	while n & 1 == 0:
-		if 2 not in L:
-			L += [2]
-		n >>= 1
+	cptr = 0
+	while n % 2 == 0:
+		cptr += 1
+		n //= 2
+	if cptr > 0:
+		R += [2]
 		
 	i = 3
-	while i <= n:
+	while i*i <= n:
 		while n % i == 0:
-			if i not in L:
-				L += [i]
+			cptr += 1
 			n //= i
+		if cptr > 0:
+			R += [i]
 		i += 2
-		
-	return L
+	
+	return R
+	
+def pow(x,y,n):
+	res = 1
+	while y > 0:
+		if y & 1 == 1:
+			res = (res*x) % n
+		x = (x*x) % n
+		y >>= 1
+	return res
 
-# Generateurs de (Z/pZ)*
 def generateurs(p):
-	L = []
-	D = decompose(p-1)
-
+	R = []
 	for i in range(1, p):
+		dec = decompose(p-1)
 		gen = True
-		for d in D:
-			if pow(i, (p-1)//d, p) == 1:
+		for x in dec:
+			if pow(i, (p-1)//x, p) == 1:
 				gen = False
-		if gen:
-			L += [i]
+		if gen == True:
+			R += [i]
+	return R
 	
-	return L
-	
-	
+"""
+print(generateurs(11))	
+"""
 
-# Generateur de (Z/pZ)* quand p est un premier de Sophie Germain
-from random import randrange
+# Q5
 def generateur(p):
-	g = randrange(2, p-1)
-	
-	while pow(g, (p-1)//2, p) == 1:
-		g = randrange(2, p-1)
-	
-	return g
+    x = randrange(2, p-1)
+    while pow(x, (p-1)//2, p) == 1:
+        x = randrange(2, p-1)
+    return x
 
-
-
-# Liste d'elements de (Z/nZ)*
+# Q6
 def liste_elements(n):
-	L = []
-	
+	R = []
 	for i in range(n):
-		a, b = i, n
-		while b != 0:
-			a, b = b, a%b
-		if a == 1:
-			L += [i]
-	
-	return L
-	
-	
-	
-# Liste d'elements d'ordre d en (Z/nZ,+)
+		x, y = n, i
+		while y != 0:
+			x, y = y, x%y
+		if x == 1:
+			R += [i]
+	return R
+
+# Q7
 def liste_ordre(d,n):
-	L = []
-	
-	if n % d != 0:
-		return L
-		
-	for i in range(0, n):
-		a, b = i, n
-		while b != 0:
-			a, b = b, a%b
-		ordre = n // a
-		if ordre == d:
-			L += [i]
-	
-	return L
-	
-	
-	
-# Ordre additif d'un element a dans (Z/nZ,+)
+    R = []
+    for i in range(n):
+        x, y = n, i
+        while y != 0:
+            x, y = y, x%y
+        if n // x == d:
+            R += [i]
+    return R
+    
+# Q8
 def ord(a,n):
 	x, y = a, n
 	while y != 0:
 		x, y = y, x%y
 	return n // x
-	
 
-
-# Fonction booleene retournant si un ord_+(a) = t dans (Z/nZ,+)
+# Q9
 def is_of_order(a,t,n):
-	return n // pgcd(a, n) == t
+	return n//pgcd(a,n) == t
 	
-	
-
-# Fonction booleene retournant si sym_+(x) = y dans (Z/nZ,+)	
+# Q10
 def is_sym_add(x,y,n):
-	return (x+y) % n == 0
+	return (x + y)%n == 0
 	
-	
-	
-# Fonction booleene retournant si sym_*(x) = y dans (Z/nZ)*	
+# Q11
 def is_sym_mul(x,y,n):
-    return (x*y) % n == 1
-    
+	return (x*y)%n == 1
 
-
-# Fonction retournant ord_*(a) dans (Z/pZ)* (p premier)
+# Q12
 def ord(a,p):
+	if a == 1:
+		return 1
+	i = 2
+	res = 0
+	while i*i <= p-1:
+		if (p-1) % i == 0:
+			if pow(a, i, p) == 1:
+				return i
+			if pow(a, (p-1)//i, p) == 1:
+				res = (p-1)//i
+		i += 1
+	
+	if res > 0:
+		return res
+	return p-1
+	
+"""
+print(ord(4,31))
+"""
 
-	
-	
-	
-# Fonction booleene retournant si ord_*(a) = t dans (Z/nZ)* 
+# Q13
 def is_of_order_mult(a,t,n):
+    i = 2
+    while i*i < t:
+        if t%i == 0 and (pow(a, i, n) == 1 or pow(a, t//i, n) == 1):
+            return False
+        i += 1
+    return pow(a, t, n) == 1 and a != 1
 
-	
-	
-	
-	
-print(is_of_order_mult(24,20,61))
+"""
+print(is_of_order_mult(1,11,31))
+"""
+
+
+
+
+
 
 
 

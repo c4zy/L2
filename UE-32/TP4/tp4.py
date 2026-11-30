@@ -3,168 +3,184 @@ def eval_poly(P,b,p):
 	res = P[-1]
 	i = len(P)-2
 	while i >= 0:
-		res = (res * b) % p
-		res = (res + P[i]) % p
+		res = (res*b + P[i]) % p
 		i -= 1
-	return res # correcte
+	return res
+	
+"""
+print(eval_poly([4,5,3], 0, 6))
+"""
 
-
-
-# Q2		
+# Q2
 def eval_poly_F2(P,b):
 	res = P[-1]
 	i = len(P)-2
 	while i >= 0:
-		res = res & b
-		res = res ^ P[i]
+		res = (res & b) ^ P[i]
 		i -= 1
 	return res
-		
-		
-		
+	
+"""
+print(eval_poly_F2([1,0,1,1], 1))
+"""
+	
 # Q3
+def ens_to_int(L):
+	res = 0
+	p = 1
+	i = 0
+	while i < len(L):
+		res += L[i]*p
+		p *= 2
+		i += 1
+	return res
+
 def eval_poly_F2(P,b):
-    res = P & 1
-    P >>= 1
-    while P > 0:
-        res = res ^ (P & b)
-        P >>= 1
-    return res
+	i = len(bin(P).split("b")[1])-1
+	res = P >> i
+	i -= 1
+	while i >= 0:
+		res = (res & b) ^ ((P >> i) & 1)
+		i -= 1
+	return res
 
+"""
+print(ens_to_int([0,0,1,0,1]))
+print(eval_poly_F2(20, 1)) # 10100
+"""
 
-
-# Q4 fonction pour voir si P(x) est irreductible dans Fp
+# Q4
 def is_irreducible(P,p):
 	irr = True
 	i = 0
-	while (irr and i < p):
+	while irr and i < p:
 		res = P[-1]
 		j = len(P)-2
 		while j >= 0:
-			res = (res * i) % p
-			res = (res + P[j]) % p
+			res *= i
+			res += P[j]
+			res %= p 
 			j -= 1
-		irr = irr & (res != 0)
-		i += 1		
+		irr = (res != 0)
+		i += 1
 	return irr
-    
-    
+	
+"""
+print(is_irreducible([0, 21, 1],23))
+"""
 
-# Q5    
+# Q5
 def existe_GF(m):
 	i = 2
 	while i*i <= m:
-		if m % i == 0:
-			while m % i == 0:
+		if m%i == 0:
+			while m%i == 0:
 				m //= i
 			return m == 1
 		i += 1
 	return True
-	
-	
+			
+"""
+print(existe_GF(33))
+"""
 
-# Q6	
+# Q6
 def multbyalpha(b,f):
-	if b[-1] == 0:
-		return [0] + b[:-1]
-	else:
-		res = [0] + b[:-1]
-		for i in range(len(b)):
-			res[i] = res[i] ^ f[i]
-		return res
+	R = [0] + b[:-1]
+	for i in range(len(R)):
+		R[i] ^= f[i]&b[-1]
+	return R
 
-
-
-# Q7	
-def multiplication(b,c,f):
-	res = [0]*len(b)
+"""
+print(multbyalpha([1,1,0],[1,0,1,1]))
+"""
 	
+# Q7
+def plus(a,b):
+	R = [0]*len(a)
+	for i in range(len(a)):
+		R[i] = a[i] ^ b[i]
+	return R
+
+def multiplication(b,c,f):
+	R = [0]*len(b)
+	b_copy = b.copy()
+	for i in range(len(c)):
+		for j in range(len(b)):
+			R[j] ^= b_copy[j]&c[i]
+		b_copy = multbyalpha(b_copy,f)
+	return R
+	
+"""
+print(multiplication([1,0,1],[0,1,1],[1,0,1,1])) 
+"""
+
+# Q8
+def multbyalpha(b,f):
+	res = b << 1
+	taille = len(bin(res).split("b")[1])
+	if taille >= len(bin(f).split("b")[1]):
+		res ^= f
 	return res
 
+"""
+print(multbyalpha(3,25))
+"""
 
-# Q8	
-def multbyalpha(b,f):
-	if len(bin(b << 1).split("b")[1]) >= len(bin(f).split("b")[1]):
-		return (b << 1) ^ f
-	return b << 1
-
-
-
-# Q9
 def multiplication(b,c,f):
-	pass
+	res = 0
+	taille = len(bin(f).split("b")[1])
+	b_copy = b
+	for i in range(taille):
+		for j in range(taille):
+			res ^= (((b_copy >> j) & 1) & ((c >> i) & 1)) << j
+		b_copy = multbyalpha(b_copy, f)
+	return res
 
+"""
+print(multiplication(5,6,13)) # res = 4
+"""
 
 # Q10
 def table_log(P):
-	L = [0] * (1 << len(bin(P).split("b")[1])-1)
-	L[0] = -1
-	x = 1
-	for i in range(0, len(L)-1):
-		L[x] = i
+	R = [0]*(1 << (len(bin(P).split("b")[1])-1))
+	R[0] = -1
+	x = 2
+	i = 1
+	while x != 1:
+		R[x] = i
 		x = multbyalpha(x, P)
-	return L
-	
+		i += 1
+	return R
 
-	
+"""
+print(table_log(13))
+"""
+
 # Q11
 def table_alpha(P):
-	L = [0] * ((1 << (len(bin(P).split("b")[1])-1)) - 1)
-	x = 1
-	for i in range(0, len(L)):
-		L[i] = x
+	R = [0]*((1 << (len(bin(P).split("b")[1])-1))-1)
+	R[0] = 1
+	x = 2
+	i = 1
+	while x != 1:
+		R[i] = x
 		x = multbyalpha(x, P)
-	return L
+		i += 1
+	return R
 
-
+"""
+print(table_alpha(13))
+"""
 
 # Q12
 def multiplie(x,y,P):
-	if x == 0:
-		return 0
-	elif y == 0:
-		return 0
-	puissx = table_log(P)[x]
-	puissy = table_log(P)[y]
-	mod = (1 << len(bin(P).split("b")[1])-1)-1
-	idx = (puissx + puissy) % mod
-	return table_alpha(P)[idx]
-	
-
-
-# Q13
-def evalue(Q,y,P):
-	pass
-	
-
-
-# Q14
-# oof ...
-
-
-
-# Q17
-def add(x,y):
-    return [(x[0] + y[0]) % 5, (x[0] + y[0]) % 5]
-
-
-
-# Q18
-def multbyalpha(x):
-    return [2*x[1] % 5, (2*x[1] + x[0]) % 5]
-
-
-
-# Q19
-def mult(x,y):
-    return [(x[0]*y[0] + 2*x[1]*y[1]) % 5, (x[0]*y[1] + x[1]*y[0] + 3*x[1]*y[1]) % 5]
-    
-
-
-# Q20
-def multbyalpha(x):
-    return [(3*x[2]) % 7, (x[0] + 5*x[2]) % 7, (x[1] + 2*x[2]) % 7]
-
+    if x == 0 or y == 0:
+        return 0
+    px = table_log(P)[x]
+    py = table_log(P)[y]
+    pz = (px + py) % (((1 << (len(bin(P).split("b")[1]))-1))-1)
+    return table_alpha(P)[pz]
 
 
 

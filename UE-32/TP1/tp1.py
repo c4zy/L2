@@ -1,286 +1,266 @@
+# Q1
 def somme_pair(L):
 	s = 0
-	
 	for elt in L:
 		if elt % 2 == 0:
 			s += elt
-	
 	return s
-
-
-
+	
+# Q2
 def somme_ind_pair(L):
 	s = 0
-	
 	i = 0
 	while i < len(L):
 		s += L[i]
 		i += 2
-	
 	return s
 	
-	
-
+# Q3
 def minimum(L):
 	mini = L[0]
-	
 	for elt in L:
 		if elt < mini:
 			mini = elt
-	
 	return mini
 	
-	
-	
+# Q4
 def minimum_posi(L):
+	R = [0]
 	mini = L[0]
-	pos = []
-	
-	i = 0
+	i = 1
 	while i < len(L):
-		if L[i] < mini:
+		if L[i] == mini:
+			R += [i]
+		elif L[i] < mini:
 			mini = L[i]
-			pos = [i]
-		elif L[i] == mini:
-			pos += [i]
+			R = [i]
 		i += 1
-	
-	return pos
-	
+	return R
 
+"""
+print(minimum_posi([3,2,5,7,2]))
+"""
 
+# Q5
 def ens_to_int(A):
-	t = 0
-	
+	res = 0
 	for elt in A:
-		t |= 1 << elt
+		res = res | (1 << elt)
+	return res
 
-	return t		
+"""
+print(ens_to_int([2,5,8,9]))
+"""
 
-
-
+# Q6
 def int_to_ens(t):
-	A = []
-	
+	R = []
 	i = 0
 	while t > 0:
 		if t & 1 == 1:
-			A += [i]
-		t >>= 1
+			R += [i]
 		i += 1
+		t >>= 1
+	return R
 	
-	return A
-	
-	
-	
+"""
+print(int_to_ens(804))
+"""
+
+# Q7
 def est_dans(t,e):
-    return (t >> e) & 1
-    
-    
+	return (t >> e) & 1 == 1
 
+"""
+print(est_dans(804, 5))
+"""
+
+# Q8
 def ajout_dans(t,e):
-    return t | (1 << e)
-
-
-
+	return t | (1 << e)
+	
+# Q9
 def retire_dans(t,e):
-	return t ^ (1 << e)
+	return t & ~(1 << e)
 	
-	
-
+# Q10
 def plus_grand_elem(t):
-	pg = 0
-	
-	t >>= 1
-	i = 1
+	i = 0
 	while t > 0:
-		if t & 1:
-			pg = i
-		t >>= 1
 		i += 1
+		t >>= 1
+	return i-1
 	
-	return pg
-	
-	
-	
+# Q11
 def plus_petit_elem(t):
 	i = 0
-	
 	while t & 1 == 0:
-		t >>= 1
 		i += 1
-		
+		t >>= 1
 	return i
 	
-	
-	
+# Q12
 def cardinal(t):
-	card = 0
-	
+	res = 0
 	while t > 0:
-		if t & 1:
-			card += 1
+		if t & 1 != 0:
+			res += 1
 		t >>= 1
-		
-	return card
-	
-	
-	
+	return res
+
+"""
+print(cardinal(804))
+"""
+
+# Q13
 def est_inclus_dans(t1,t2):
 	return t1 & t2 == t1
-  
-
-
+	
+# Q14
 def intersection(t1,t2):
 	return t1 & t2
 	
-
-
+# Q15
 def union(t1,t2):
 	return t1 | t2
 	
-	
-	
+# Q16
 def difference(t1,t2):
-	return (t1 | t2) ^ t2
+	return t1 & ~t2
 	
+"""
+print(int_to_ens(difference(ens_to_int([1,5,9,8]), ens_to_int([5,6,7,8]))))
+"""
 	
-	
+# Q17
 def difference_sym(t1,t2):
-    return t1 ^ t2
-    
-    
-    
+	return t1 ^ t2
+
+# Q18
 def somme(L,M):
 	a, b = L[0], L[1]
 	c, d = M[0], M[1]
+	res = [ a*d + b*c, b*d ]
 	
-	s = [a*d + b*c, b*d] 
+	x, y = res[0], res[1]
+	while y != 0:
+		x, y = y, x % y
 	
-	n, m = s[0], s[1]
-		
-	while m > 0:
-		n, m = m, n % m
-			
-	s = [s[0] // n, s[1] // n]
-		
-	if s[1] == 1:
-		return s[0]
-	return s
+	if x != 1:
+		res[0] //= x
+		res[1] //= x
 	
+	if res[1] == 1:
+		return res[0]
+	return [res[0], res[1]]
 	
-	
+"""
+print(somme([2, 10], [4, 5]))
+"""
+
+# Q19
 def sommefibo(j):
-    s = 0
-    
-    u0 = 0
-    u1 = 1
-    
-    i = 0
-    while i < j:
-        s += u0
-        tmp = u1
-        u1 = u0 + u1
-        u0 = tmp
-        i += 1
-    
-    return s
-	
-	
-import math
+	res = 0
+	F = [0, 1]
+	i = 0
+	while i < j:
+		res += F[-2]
+		tmp = F[-1]
+		F[-1] = F[-1] + F[-2]
+		F[-2] = tmp
+		i += 1
+	return res
+
+"""
+print(sommefibo(2))
+"""
+
+# Q20
 def som_div_propres(n):
 	if n == 1:
 		return 0
+	res = 1
+	i = 2
+	while i*i <= n:
+		if n % i == 0:
+			res += i
+			if n // i != i:
+				res += n // i
+		i += 1
+	return res
 
-	s = 1
+"""
+print(som_div_propres(1))
+"""
 	
-	d = 2
-	while d < int(math.sqrt(n))+1:
-		if n % d == 0:
-			s += d
-			if n // d != d:
-				s += n//d
-		d += 1
-	
-	return s
-
-
-
+# Q21
 def amicaux(n):
-	L = []
-	
-	for i in range(2, (1 << n) + 1):
-		sdp = som_div_propres(i)
-		if som_div_propres(sdp) == i and i != sdp and (sdp, i) not in L:
-			L += [(i, sdp)]
-			
-	return L
-		
-		
+	R = []
+	for i in range(2, 2**n + 1):
+		j = som_div_propres(i)
+		if som_div_propres(j) == i and i != j and (j, i) not in R:
+			R += [(i, j)]
+	return R
 
+# Q22
 def partition(L):
-	p0, p1, p2 = 0, 0, len(L)-1
-	
-	while p1 < p2:
+	p0 = 0
+	p1 = 0
+	p2 = len(L)-1
+	while p1 <= p2:
 		if L[p1] < 3:
 			L[p0], L[p1] = L[p1], L[p0]
 			p0 += 1
 			p1 += 1
 		elif 3 <= L[p1] <= 6:
 			p1 += 1
-		else:
+		elif 6 < L[p1]:
 			L[p1], L[p2] = L[p2], L[p1]
 			p2 -= 1
-	
 	return L
 	
-	
-	
+# Q23
 def tri_bulle(L):
-    fin = len(L)-1
-    
-    while fin > 0:
-        i = 0
-        
-        while i < fin:
-            if L[i] > L[i+1]:
-                L[i], L[i+1] = L[i+1], L[i]
-            i += 1
-        fin -= 1
-        
-    return L
-    
-    
-    
-def tri(L):
-	debut = 0
+	f = len(L)-1
+	while f > 0:
+		i = 0
+		while i < f:
+			if L[i] > L[i+1]:
+				L[i], L[i+1] = L[i+1], L[i]
+			i += 1
+		f -= 1
+	return L
 	
-	while debut < len(L)-1:
-		i_mini = debut
-		i = debut+1
-		
+# Q24
+def tri(L):
+	d = 0
+	while d < len(L)-1:
+		i_mini = d
+		i = d+1
 		while i < len(L):
 			if L[i] < L[i_mini]:
 				i_mini = i
 			i += 1
-		
-		L[debut], L[i_mini] = L[i_mini], L[debut]
-		debut += 1
-		
+		L[d], L[i_mini] = L[i_mini], L[d]
+		d += 1
 	return L
-
-
-
-def puissance(x,y,n):
-	z = 1
 	
+"""
+print(tri([10,1,2,5,6,9,8,7,4,50]))
+"""
+	
+# Q25
+def puissance(x,y,n):
+	res = 1
 	while y > 0:
 		if y & 1 == 1:
-			z = z*x % n
-		x = x*x % n
+			res = (res * x) % n
+		x = (x * x) % n
 		y >>= 1
-	
-	return z
+	return res
+		
+
+
 
 
 

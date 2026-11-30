@@ -1,204 +1,196 @@
+# Q1
 def tobase2(n):
-	L = []
-	
+	R = []
 	while n > 0:
-		L = [n % 2] + L
+		R = [n % 2] + R
 		n //= 2
+	return R
 	
-	return L
-
-
-
+# Q2
 def tobase2(n):
-	L = []
-	
+	R = []
 	while n > 0:
-		L = [n & 1] + L
+		R = [n & 1] + R
 		n >>= 1
+	return R
 	
-	return L
-	
-	
-	
+# Q3
 def hammingweight(n):
-	cptr = 0
-	
+	res = 0
 	while n > 0:
-		cptr += n & 1
+		res += n & 1 == 1
 		n >>= 1
+	return res
 	
-	return cptr
-	
-	
-
+# Q4
 def hammingweight2(n):
-    cptr = 0
-    while n != 0:
-        n = n & (n-1)
-        cptr += 1
-    return cptr
-	
-	
-
-def tobase(n,b):
-	L = []
-	
+	res = 0
 	while n > 0:
-		L = [n % b] + L
+		res += 1
+		n &= n-1
+	return res
+	
+"""
+n = 25
+print("n =       ", tobase2(n))
+print("n-1 =     ", tobase2(n-1))
+print("n&(n-1) = ", tobase2(n&(n-1)))
+print("next    = ", tobase2(n&(n-1)&(n&(n-1) - 1)))
+"""
+
+# Q5
+def tobase(n,b):
+	R = []
+	while n > 0:
+		R = [n % b] + R
 		n //= b
-	
-	return L
-	
-	
+	return R
+
+"""
+print(tobase(25,3))
+"""
+
+# Q6
 def base2int(L,b):
-    s = 0
-    p = 1
-    i = len(L)-1
-    while i >= 0:
-    	s += L[i]*p
-    	i -= 1
-    	p *= b
-    
-    return s
-    
-    
-    
+	res = 0
+	p = 1
+	i = len(L)-1
+	while i >= 0:
+		res += L[i]*p
+		p *= b
+		i -= 1
+	return res
+	
+"""
+print(base2int([3,2,1],5))
+"""
+
+# Q7
 def decompose(n):
-	L = []
+	R = []
 	
 	cptr = 0
-	while n & 1 == 0:
+	while n % 2 == 0:
 		cptr += 1
-		n >>= 1
-	if cptr:
-		L += [[2, cptr]]
-	
+		n //= 2
+	if cptr > 0:
+		R += [[2, cptr]]
+		
 	i = 3
 	while n > 1:
 		cptr = 0
 		while n % i == 0:
 			cptr += 1
 			n //= i
-		if cptr:
-			L += [[i, cptr]]
+		if cptr > 0:
+			R += [[i, cptr]]
 		i += 2
-	
-	return L
-	
-	
-	
+
+	return R
+
+"""
+print(decompose(99999876400))
+"""
+
+# Q8
 def pgcd(a,b):
-    while b > 0:
+    while b != 0:
         a, b = b, a%b
     return a
-    
-    
-    
+
+# Q9
 def euclide_e(a,n):
-	R = []
-	
 	u = [1, 0]
 	v = [0, 1]
-	r = [a, n]
-	q = 0
 	
-	while r[1] != 0:
-		q = r[0] // r[1]
-		r[0], r[1] = r[1], r[0] % r[1]
+	x, y = a, n
+	while y != 0:
+		q, r = x//y, x%y
 		u[0], u[1] = u[1], u[0] - q*u[1]
 		v[0], v[1] = v[1], v[0] - q*v[1]
-		
-		
-	R += [u[0], v[0], r[0]]
+		x, y = y, r
 	
-	return R
+	return [u[0], v[0], x]
 	
-	
+"""
+print(euclide_e(39, 54))
+"""
 
+# Q10
 def inverse(a,p):
 	u = [1, 0]
 	v = [0, 1]
-	r = [a, p]
-	q = 0
 	
-	while r[1] != 0:
-		q = r[0] // r[1]
-		r[0], r[1] = r[1], r[0] % r[1]
+	x, y = a, p
+	while y != 0:
+		q, r = x//y, x%y
 		u[0], u[1] = u[1], u[0] - q*u[1]
 		v[0], v[1] = v[1], v[0] - q*v[1]
+		x, y = y, r
 	
-	res = u[0]
-	return res % p
+	return u[0]%p
 	
-	
-	
+"""
+print(inverse(7, 29))
+"""
+
+# Q11
 def euler_phi(n):
-    card = 0
-    
-    for i in range(1, n):
-    	N = i
-    	M = n
-    	while M > 0:
-    		N, M = M, N % M
-    	if N == 1:
-    		card += 1
-    
-    return card
-    
-    
-    
+	res = 0
+	for i in range(n):
+		x, y = n, i
+		while y != 0:
+			x, y = y, x%y
+		if x == 1:
+			res += 1
+	return res
+
+"""
+print(euler_phi(12))
+"""
+
+# Q12
 def euler_phi(n):
-	L = decompose(n)
-	prod = 1
-	
-	for elt in L:
-		prod *= elt[0]**elt[1] - elt[0]**(elt[1]-1)
-		
-	return prod
-	
-	
-	
+	res = 1
+	dec = decompose(n)
+	for x, p in dec:
+		res *= x**p - x**(p-1)
+	return res
+
+# Q13
 def compose(f,g):
 	return [f[0]*g[0], f[0]*g[1] + f[1]]
 	
-	
-	
+# Q14
 def symetrique(f):
-    return [1/f[0], -f[1]/f[0]]
-    
-    
-    
-def has_mul_sym(a,n):
-	p, q = a, n
-	while q > 0:
-		p, q = q, p%q
-	return p == 1
+	return [1/f[0], -f[1]/f[0]]
 	
-
-
+# Q15
+def has_mul_sym(a,n):
+	while n != 0:
+		a, n = n, a%n
+	return a == 1
+	
+# Q16
 def is_sym_add(x,y,n):
-    return (x + y) % n == 0
-    
-    
-    
+	return (x + y) % n == 0
+	
+# Q17
 def is_sym_mul(x,y,n):
-    return (x*y) % n == 1
-    
-    
-    
-def is_sym_add(x,y):
-    a, b = x[0], x[1]
-    c, d = y[0], y[1]
-    return a*d + b*c == 0
-    
-    
-    
-def is_sym_mul(x,y):
-    a, b = x[0], x[1]
-    c, d = y[0], y[1]
-    return a*c == b*d
+	return (x*y) % n == 1
 
-print(euler_phi(45402))
+# Q18
+def is_sym_add(x,y):
+	return x[0]*y[1] + x[1]*y[0] == 0 and x[1]*y[1] != 0
+	
+# Q19
+def is_sym_mul(x,y):
+    return x[0]*y[0] == x[1]*y[1]
+
+
+
+
+
 
 
 
