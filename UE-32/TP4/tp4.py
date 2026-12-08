@@ -181,6 +181,44 @@ def multiplie(x,y,P):
     py = table_log(P)[y]
     pz = (px + py) % (((1 << (len(bin(P).split("b")[1]))-1))-1)
     return table_alpha(P)[pz]
+    
+# Q13
+def evalue(Q,y,P):
+	res = Q[-1]
+	i = len(Q)-2
+	while i >= 0:
+		res = multiplie(res,y,P)
+		res ^= Q[i]
+		i -= 1
+	return res
+	
+"""
+print(evalue([6,3,4],2,13))
+"""
+
+# Q14
+def is_primitif(P):
+	m = len(P)
+	p = 0
+	i = len(P)-1
+	while i >= 0:
+		p |= P[i]
+		p <<= 1
+		i -= 1
+	p >>= 1
+	x = 2
+	i = 1
+	while x != 1 and i < 6:
+		x = multiplie(x,2,p)
+		print(x)
+		i += 1
+	return i == 2**m-1
+
+print(is_primitif([1,1,1,1,1]))
+
+
+
+
 
 
 
