@@ -49,7 +49,8 @@ def decompose(n):
 		R += [2]
 		
 	i = 3
-	while i*i <= n:
+	while n > 1:
+		cptr = 0
 		while n % i == 0:
 			cptr += 1
 			n //= i

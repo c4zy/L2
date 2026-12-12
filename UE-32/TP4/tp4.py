@@ -196,28 +196,86 @@ def evalue(Q,y,P):
 print(evalue([6,3,4],2,13))
 """
 
+def decompose(n):
+	R = []
+	
+	cptr = 0
+	while n % 2 == 0:
+		cptr += 1
+		n //= 2
+	if cptr > 0:
+		R += [2]
+		
+	i = 3
+	while n > 1:
+		cptr = 0
+		while n % i == 0:
+			cptr += 1
+			n //= i
+		if cptr > 0:
+			R += [i]
+		i += 2
+	
+	return R
+
 # Q14
+# le prof est un batard P est suppose une liste meme dans multiplie
 def is_primitif(P):
-	m = len(P)
-	p = 0
+	n = (1 << (len(P))-1)-1
+	dec = decompose(n)
+	
+	"""
+	e = 0
 	i = len(P)-1
 	while i >= 0:
-		p |= P[i]
-		p <<= 1
+		e |= P[i]
+		e <<= 1
 		i -= 1
-	p >>= 1
-	x = 2
-	i = 1
-	while x != 1 and i < 6:
-		x = multiplie(x,2,p)
-		print(x)
+	e >>= 1
+	"""
+	
+	prim = True
+	i = 0
+	while prim and i < len(dec):
+		p = dec[i]
+		y = 1
+		x = 2
+		k = n//p
+		while k > 0:
+			if (k&1 == 1):
+				y = multiplie(y, x, P)
+			x = multiplie(x, x, P)
+			k >>= 1
+		prim = prim and y != 1
 		i += 1
-	return i == 2**m-1
+		
+	return prim
 
-print(is_primitif([1,1,1,1,1]))
+"""
+print(is_primitif([1,0,0,1,1]))
+"""
 
+# Q15
+def sous_groupe_gen(b,f):
+	R = []
+	x = b
+	while x != 1:
+		R += [x]
+		x = multiplication(x, b, f);
+	return R + [1]
+	
+print(sous_groupe_gen(2,39))
 
+# Q16
+def ordre_mult(b,f):
+	res = 1
+	x = b
+	while x != 1:
+		x = multiplication(x, b, f)
+		res += 1
+	return res
 
+print(ordre_mult(2,39))
 
 
 
