@@ -148,9 +148,7 @@ def vect(L):
 			R += [aux]
 	return R
 	
-"""
 print(vect([[1,0,0,1], [0,1,1,1], [1,1,0,1],[1,0,1,0]]))
-"""
 
 # Q13
 def build_Vect(relation):
@@ -178,7 +176,6 @@ def build_Vect(relation):
 			aux[idx] += -relation[i]/relation[idx]
 			R += [aux]
 	return R
-	
 
 print(build_Vect([0, 0, 3, 1]))
 
