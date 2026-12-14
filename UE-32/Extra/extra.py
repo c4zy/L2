@@ -428,8 +428,92 @@ def solver(a, n, b):
 		x, y = y, r
 	return ((b//pgcd(a, n))*u[0])%n
 
+# Multiplication de a et b dans le corps construit par f
+def multiplie(a, b, f):
+	""" f est une liste ici, f pourrait aussi etre un entier"""
+	x = 0
+	for i in range(len(f)):
+		x |= (f[i] << i) 
+	res = 0
+	
+	while b != 0:
+		if b&1 == 1:
+			res ^= a
+		a <<= 1
+		if len(bin(a).split("b")[1]) >= len(bin(x).split("b")[1]):
+			a ^= x
+		b >>= 1
+	return res
 
-print(solver(6, 14, 8))
+def evalue(Q,y,P):
+	res = Q[-1]
+	i = len(Q)-2
+	while i >= 0:
+		res = multiplie(res, y, P)
+		res ^= Q[i]
+		i -= 1
+	return res
+	
+def decompose(n):
+	R = []
+	i = 2
+	cptr = 0
+	while n%2 == 0:
+		cptr += 1
+		n //= 2
+	if cptr != 0:
+		R += [2]
+	i = 3
+	while n != 1:
+		cptr = 0
+		while n%i == 0:
+			cptr += 1
+			n //= i
+		if cptr != 0:
+			R += [i]
+		i += 2
+	return R
+	
+def is_primitif(P):
+	n = len(P)
+	N = (1<<(n-1)) - 1
+	prim = True
+	dec = decompose(N)
+	i = 0
+	while prim and i < len(dec):
+		y = N//dec[i]
+		z = 1
+		x = 2
+		while y > 0:
+			if y&1 == 1:
+				z = multiplie(z, x, P)
+			x = multiplie(x, x, P)
+			y >>= 1
+		prim = z != 1
+		i += 1
+	return prim
+
+def eval_poly_F2(P,b):
+	Q = 0
+	i = 1
+	while P > 0:
+		Q |= P&1
+		Q <<= 1
+		i <<= 1
+		P >>= 1
+	Q >>= 1
+	res = Q&1
+	Q >>= 1
+	i >>= 1
+	while i != 1:
+		res &= b
+		res ^= Q&1
+		i >>= 1
+		Q >>= 1
+	return res
+	
+
+print(eval_poly_F2(19, 1))
 
 
 
