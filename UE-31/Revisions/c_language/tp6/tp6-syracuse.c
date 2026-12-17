@@ -2,17 +2,15 @@
 
 int collatz(unsigned int x)
 {
-	if (x%2 == 0) return x/2;
-	return 3*x + 1;
+	return (x%2 == 0) ? x/2 : 3*x+1;
 }
 
 void syracuse(unsigned int x)
 {
 	printf("%d ", x);
-	if (x != 1)
-	{
-		syracuse(collatz(x));
-	}
+	if (x == 1)
+		return;
+	syracuse(collatz(x));
 }
 
 int temps_de_vol(unsigned int x)
@@ -23,20 +21,21 @@ int temps_de_vol(unsigned int x)
 
 int altitude(unsigned int x)
 {
-	if (x == 1) return 1;
-	if (x > altitude(collatz(x))) return x;
-	else return altitude(collatz(x));
+	if (x == 1) return x;
+	int acx = altitude(collatz(x));
+	return (x > acx) ? x : acx;
 }
 
 int main()
 {
-	unsigned int x;
+	int x;
 	printf("Entrer x: ");
-	scanf("%u", &x); getchar();
-	printf("collatz(%u) = %d\n", x, collatz(x));
+	scanf("%d", &x);
+	printf("collatz(%d) = %d\n", x, collatz(x));
 	printf("Syracuse: ");
 	syracuse(x);
 	printf("\n");
 	printf("Temps de vol: %d\n", temps_de_vol(x));
 	printf("Altitude: %d\n", altitude(x));
+	return 0;	
 }
